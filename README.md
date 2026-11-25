@@ -486,4 +486,16 @@ After `init.sh` passes, the repository is yours. There are no upstream calls at 
 © 2026 Mamdouh Aboammar. All rights reserved.
 Released under the [MIT License](./LICENSE).
 
+## Star History
+
+<a href="https://www.star-history.com/?repos=immamdouhaboammar%2Fchatgpt-codex-plugin-autopilot&type=date&legend=top-left">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=immamdouhaboammar/chatgpt-codex-plugin-autopilot&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=immamdouhaboammar/chatgpt-codex-plugin-autopilot&type=date&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=immamdouhaboammar/chatgpt-codex-plugin-autopilot&type=date&legend=top-left" />
+ </picture>
+</a>
+
+
+
 This repository — including all Skills, scripts, documentation, brand assets, and release tooling — is the original work of Mamdouh Aboammar. Contributions are welcome under the terms described in [CONTRIBUTING.md](./CONTRIBUTING.md).
