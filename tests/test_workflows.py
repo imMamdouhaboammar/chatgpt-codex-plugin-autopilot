@@ -35,6 +35,8 @@ class WorkflowTests(unittest.TestCase):
         self.assertIn("cmp", text)
         self.assertIn("gh release create", text)
         self.assertIn("SHA256SUMS", text)
+        self.assertIn("cp dist-a/inventory.json verified-assets/", text)
+        self.assertIn("dist-release/inventory.json", text)
         self.assertIn("submission/reviewer-packet.json", text)
         self.assertIn("(cd dist-a && sha256sum -c SHA256SUMS)", text)
         self.assertRegex(text, r"actions/checkout@[0-9a-f]{40}")
