@@ -10,7 +10,8 @@ permissions: {}
 
 jobs:
   verify:
-    if: startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && github.event.head_commit.message == 'feat: release v2.0.0')
+    if: >-
+      startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && github.event.head_commit.message == 'feat: release v2.0.0')
     name: Verify Release Candidate
     runs-on: ubuntu-latest
     permissions:
