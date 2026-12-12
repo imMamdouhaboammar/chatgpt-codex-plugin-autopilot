@@ -2,7 +2,6 @@ name: Release
 
 on:
   push:
-    branches: [main]
     tags:
       - "v*"
 
@@ -10,8 +9,6 @@ permissions: {}
 
 jobs:
   verify:
-    if: >-
-      startsWith(github.ref, 'refs/tags/') || (github.ref == 'refs/heads/main' && github.event.head_commit.message == 'feat: release v2.2.0')
     name: Verify Release Candidate
     runs-on: ubuntu-latest
     permissions:
@@ -27,11 +24,7 @@ jobs:
         run: |
           set -euo pipefail
           version="$(python3 -c 'import json; print(json.load(open(".codex-plugin/plugin.json"))["version"])')"
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            test "$version" = "2.2.0"
-          else
-            test "$GITHUB_REF_NAME" = "v$version"
-          fi
+          test "$GITHUB_REF_NAME" = "v$version"
 
       - name: Verify release commit provenance on main
         shell: bash
@@ -119,35 +112,7 @@ jobs:
           cd dist-release && sha256sum -c SHA256SUMS
           sha256sum -c SHA256SUMS-portable
 
-      - name: Publish verified 2.2.0 packages
-        if: github.ref == 'refs/heads/main'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
-          ## Plugin Autopilot 2.2.0
-
-          Eight new review Skills bring the total to 18. Check permission boundaries, credential patterns and listing language. Compare numbered guideline snapshots offline. The new review action and local MCP tool report manual checks separately from blockers. No local result establishes OpenAI approval.
-
-          - **OpenAI listing updates and Codex** use `chatgpt-codex-plugin-autopilot-2.2.0.zip`.
-          - **Agent Plugins 1.0.0** hosts can use the separate `-portable.zip` build.
-          - Each ZIP has a matching inventory and SHA256 checksum file.
-          - The source checkout includes an optional read-only stdio MCP server with six tools. Neither ZIP requires a running server.
-
-          [Install from ChatGPT](https://chatgpt.com/plugins/plugins_6aa18553c9cc8191b84488f479859228) or [read the setup guide](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/v2.2.0/README.md). The ChatGPT listing follows its own review schedule.
-          NOTES
-          gh release create v2.2.0 dist-release/* --target "$GITHUB_SHA" --repo "$GITHUB_REPOSITORY" \
-            --title "Plugin Autopilot 2.2.0" --notes-file "$RUNNER_TEMP/notes.md"
-          mkdir -p dist-download
-          gh release download v2.2.0 --repo "$GITHUB_REPOSITORY" --dir dist-download
-          diff -qr dist-release dist-download
-          cd dist-download
-          sha256sum -c SHA256SUMS
-          sha256sum -c SHA256SUMS-portable
-
       - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -164,7 +129,6 @@ jobs:
             --title "$GITHUB_REF_NAME"
 
       - name: Post-publish download and checksum verification
-        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
