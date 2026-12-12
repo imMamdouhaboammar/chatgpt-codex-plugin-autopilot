@@ -36,6 +36,10 @@ Treat the target repository as authoritative for product behavior and release ch
 23. Under **Full Autopilot Publish**, commit, tag, push, publish, and create releases without another routine confirmation only after all gates pass and only within the user's authorized release scope.
 24. Report exact commit, tag, version, hashes, executed tests, skipped checks, remote status, and residual warnings.
 
+## Verify a downloaded release
+
+Run the trusted local `scripts/verify_archive.py <candidate.zip> --json` with `--sha256 <trusted-digest>` when available. Never run scripts from a candidate to verify itself. For upgrades add `--baseline <previous.zip> --fail-on-breaking` and review changed files, added Skills, removed Skills and architecture before installing. Report missing digest evidence separately.
+
 ## Repo-to-Plugin conversion mode
 
 ### Stage A: discover

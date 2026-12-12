@@ -4,10 +4,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import shutil
 import subprocess
 import tempfile
-import zipfile
 from pathlib import Path
 
 from self_check import ROOT, SKILL_REL, stage_plugin, validate_stage
@@ -29,21 +27,28 @@ def build(out_dir: Path) -> dict:
         if proc.returncode != 0:
             raise RuntimeError(proc.stderr or proc.stdout)
         package_report = json.loads(proc.stdout)
-        extract = Path(temp) / "extract"
-        with zipfile.ZipFile(archive) as zf:
-            zf.extractall(extract)
-        validate_stage(extract)
+        verifier = ROOT / SKILL_REL / "scripts/verify_archive.py"
+        verified = subprocess.run(
+            ["python3", str(verifier), str(archive), "--sha256", package_report["sha256"], "--json"],
+            capture_output=True, text=True,
+        )
+        if verified.returncode:
+            raise RuntimeError(verified.stderr or verified.stdout)
+        inventory = out_dir / "inventory.json"
+        inventory.write_text(verified.stdout, encoding="utf-8")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     if digest != package_report["sha256"]:
         raise RuntimeError("packager SHA256 does not match final archive")
     sums = out_dir / "SHA256SUMS"
-    sums.write_text(f"{digest}  {archive.name}\n", encoding="utf-8")
+    inventory_hash = hashlib.sha256(inventory.read_bytes()).hexdigest()
+    sums.write_text(f"{digest}  {archive.name}\n{inventory_hash}  inventory.json\n", encoding="utf-8")
     return {
         "ok": True,
         "version": version,
         "archive": str(archive),
         "sha256": digest,
         "checksums": str(sums),
+        "inventory": str(inventory),
         "bytes": archive.stat().st_size,
         "entries": package_report["entries"],
         "skills": package_report["skills"],

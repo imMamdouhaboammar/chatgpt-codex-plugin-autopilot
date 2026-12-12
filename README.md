@@ -5,7 +5,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Plugin%20Autopilot-blue?logo=github)](https://github.com/marketplace/actions/chatgpt-codex-plugin-autopilot)
 [![Skills: 9](https://img.shields.io/badge/skills-9-blueviolet)](./skills/)
-[![Tests: 96](https://img.shields.io/badge/tests-96%20passing-brightgreen)](./tests/)
+[![Tests](https://img.shields.io/badge/tests-unittest-blue)](./tests/)
 [![Author: Mamdouh Aboammar](https://img.shields.io/badge/author-Mamdouh%20Aboammar-orange)](https://github.com/imMamdouhaboammar)
 
 > **Self-hosting Plugin autopilot** — convert agentic repositories into focused, validated, deterministically packaged ChatGPT/Codex Plugins.
@@ -54,6 +54,20 @@ python3 scripts/build_release.py --out-dir dist
 python3 -m unittest discover -s tests -v
 ```
 
+## Verify an upgrade with 2.0
+
+Use the verifier from a trusted checkout. Both packages are inspected offline in temporary directories. No scripts from the input ZIPs run.
+
+```bash
+verify=skills/chatgpt-codex-plugin-autopilot/scripts/verify_archive.py
+python3 "$verify" candidate.zip --sha256 "$TRUSTED_SHA256" --json
+python3 "$verify" candidate.zip --baseline previous.zip --fail-on-breaking --json
+```
+
+The JSON inventory includes SHA256, size and executable status per file. Comparison lists added, removed and modified files, plus Skill additions and removals. Invalid packages and checksum mismatches return exit code 1. With `--fail-on-breaking`, a removed Skill, changed plugin name or changed architecture also returns 1. Review behavioral changes separately. A digest only establishes integrity against the supplied value, so obtain it independently.
+
+Existing commands still work. To upgrade the GitHub Action, pin `imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v2.0.0`. Release builds also produce `inventory.json` alongside the ZIP and checksums.
+
 ## GitHub Action (Marketplace)
 
 Integrate Plugin Autopilot directly into any agentic repository or CI/CD workflow with zero setup.
@@ -76,7 +90,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Run Plugin Autopilot
-        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v1
+        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v2.0.0
         with:
           path: '.'
           action: 'auto' # 'auto' | 'analyze' | 'validate' | 'package' | 'build-directory-pack'
@@ -146,7 +160,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Autopilot Scaffold PR
-        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v0.8.0
+        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v2.0.0
         with:
           create-pr: true
 ```

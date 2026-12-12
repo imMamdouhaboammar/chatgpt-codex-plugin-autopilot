@@ -266,7 +266,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate and Package Plugin
-        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v0.8.0
+        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v2.0.0
         with:
           action: 'auto'
           output-dir: 'dist'

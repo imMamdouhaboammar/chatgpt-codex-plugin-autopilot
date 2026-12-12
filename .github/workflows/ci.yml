@@ -43,6 +43,7 @@ jobs:
           path: |
             dist/chatgpt-codex-plugin-autopilot-*.zip
             dist/SHA256SUMS
+            dist/inventory.json
             submission/reviewer-packet.json
             submission/listing.json
           if-no-files-found: error

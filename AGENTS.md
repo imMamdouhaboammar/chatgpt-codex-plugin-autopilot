@@ -30,7 +30,7 @@ All skills live in `skills/`. Load the relevant SKILL.md before acting.
 |---|---|
 | `bash init.sh` | **Copy-in engine init** — verify Python, count skills, run self-check + tests, confirm ownership |
 | `python3 scripts/self_check.py` | Validate release surface (skills=9, manifests present) |
-| `python3 -m unittest discover -s tests -v` | Run all 92 regression tests |
+| `python3 -m unittest discover -s tests -v` | Run all regression tests |
 | `python3 scripts/build_release.py --out-dir dist` | Build deterministic ZIP release |
 | `python3 skills/chatgpt-codex-plugin-autopilot/scripts/analyze_repo.py <path> --json` | Analyze a repo for plugin conversion |
 | `python3 skills/chatgpt-codex-plugin-autopilot/scripts/validate_plugin.py . --json` | Validate plugin package |

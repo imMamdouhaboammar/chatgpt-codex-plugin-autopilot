@@ -6,7 +6,7 @@
   "note": "Repository-maintained reviewer packet for preparing the OpenAI plugin submission form. This is not an OpenAI upload schema.",
   "plugin": {
     "name": "chatgpt-codex-plugin-autopilot",
-    "version": "0.8.0",
+    "version": "2.0.0",
     "architecture": "skills-only",
     "displayName": "Plugin Autopilot",
     "developerName": "Mamdouh Aboammar",
@@ -194,5 +194,5 @@
     "required": true,
     "status": "verify-in-openai-platform"
   },
-  "releaseNotes": "Plugin Autopilot 0.5.1 hardens the release workflow with least-privilege job permissions, commit-provenance verification, and full gate parity between CI and release pipelines. Also improves test quality by removing fragile hardcoded version assertions in favour of semver-format validation that survives future version bumps without test failures."
+  "releaseNotes": "Plugin Autopilot 2.0.0 adds offline ZIP verification, SHA256 inventories, release comparisons and an optional compatibility check for removed Skills, renamed plugins and architecture changes."
 }
