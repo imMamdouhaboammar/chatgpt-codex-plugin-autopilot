@@ -43,7 +43,7 @@ def iter_files(root: Path, max_files: int) -> Iterable[Path]:
         )
         for filename in sorted(filenames, key=str.lower):
             path = Path(dirpath) / filename
-            if not path.is_file():
+            if path.is_symlink() or not path.is_file():
                 continue
             yield path
             count += 1
@@ -111,12 +111,15 @@ def classify_candidate(path: Path, root: Path) -> dict | None:
 
 
 def inspect_manifest(root: Path) -> dict:
-    manifest_path = root / ".codex-plugin" / "plugin.json"
-    manifest = safe_json(manifest_path) if manifest_path.is_file() else {}
+    portable = (root / "plugin.json").is_file()
+    manifest_path = root / ("plugin.json" if portable else ".codex-plugin/plugin.json")
+    manifest = safe_json(manifest_path) if manifest_path.is_file() and not (
+        manifest_path.is_symlink() or manifest_path.parent.is_symlink()) else {}
     return {
+        "format": ("portable" if portable else "codex") if manifest else "unknown",
         "present": bool(manifest),
-        "declaresSkills": bool(manifest.get("skills")),
-        "declaresMcp": bool(manifest.get("mcpServers")),
+        "declaresSkills": (root / "skills").is_dir() if portable else bool(manifest.get("skills")),
+        "declaresMcp": (root / "mcp.json").is_file() if portable else bool(manifest.get("mcpServers")),
         "declaresApps": bool(manifest.get("apps")),
         "declaresHooks": bool(manifest.get("hooks")),
     }

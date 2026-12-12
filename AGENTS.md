@@ -8,13 +8,14 @@
 
 It packages and validates the same Skills it uses to convert other repositories.
 
-## Available Skills (9 total)
+## Available Skills (10 total)
 
 All skills live in `skills/`. Load the relevant SKILL.md before acting.
 
 | Skill | Location | Trigger |
 |---|---|---|
 | `chatgpt-codex-plugin-autopilot` | `skills/chatgpt-codex-plugin-autopilot/SKILL.md` | Main orchestrator — conversion, validation, packaging, submission |
+| `plugin-runtime-auditor` | `skills/plugin-runtime-auditor/SKILL.md` | Audit MCP and distribution profiles |
 | `agentic-repo-discovery` | `skills/agentic-repo-discovery/SKILL.md` | Find reusable workflows in a repository |
 | `workflow-to-skill-compiler` | `skills/workflow-to-skill-compiler/SKILL.md` | Convert playbooks/prompts/commands to portable Skills |
 | `plugin-experience-architect` | `skills/plugin-experience-architect/SKILL.md` | Design the Plugin's public surface and UX |
@@ -29,7 +30,7 @@ All skills live in `skills/`. Load the relevant SKILL.md before acting.
 | Script | Purpose |
 |---|---|
 | `bash init.sh` | **Copy-in engine init** — verify Python, count skills, run self-check + tests, confirm ownership |
-| `python3 scripts/self_check.py` | Validate release surface (skills=9, manifests present) |
+| `python3 scripts/self_check.py` | Validate release surface (skills=10, manifests present) |
 | `python3 -m unittest discover -s tests -v` | Run all regression tests |
 | `python3 scripts/build_release.py --out-dir dist` | Build deterministic ZIP release |
 | `python3 skills/chatgpt-codex-plugin-autopilot/scripts/analyze_repo.py <path> --json` | Analyze a repo for plugin conversion |

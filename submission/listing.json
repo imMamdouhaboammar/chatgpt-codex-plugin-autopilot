@@ -8,7 +8,7 @@
   "customerSupportURL": "https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/SUPPORT.md",
   "privacyPolicyURL": "https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/PRIVACY.md",
   "termsOfServiceURL": "https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/TERMS.md",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "packageName": "chatgpt-codex-plugin-autopilot",
   "capabilities": [
     "Agentic repository discovery",
@@ -20,13 +20,15 @@
     "SVG brand identity pack",
     "Plugin Directory listing pack",
     "Plugin validation",
+    "Portable Skills packaging",
+    "MCP configuration review",
     "Submission preflight",
     "Deterministic packaging",
     "Reviewer evidence preparation"
   ],
   "starterPrompts": [
     "Turn this agentic repository into a clean ChatGPT/Codex Plugin.",
-    "Find the reusable workflows and add safe host workspace operations where they help.",
+    "Check this plugin for Codex and Agent Plugins compatibility, including MCP configuration.",
     "Audit and package this Plugin, using the python tool to run verification when available."
   ],
   "brand": {

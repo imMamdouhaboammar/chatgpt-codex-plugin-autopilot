@@ -190,3 +190,9 @@ Use `references/submission-checklist.md` to keep package proof separate from por
 Repo-scoped and personal marketplaces can be used to test plugins before public submission. Current documentation uses `.agents/plugins/marketplace.json` for repo sources and `~/.agents/plugins/marketplace.json` for personal sources. ChatGPT installs a cached copy rather than running directly from the marketplace source, so test a fresh installed copy after changes.
 
 Local marketplace success does not imply public Plugin Directory approval.
+
+## December 2026 compatibility update
+
+The nested manifest rules above apply to the Codex compatibility layout. The [portable format](https://developers.openai.com/plugins/build/plugins) uses [plugin.json](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) at root, implicit Skills discovery and a separate [mcp.json schema](https://agent-plugins.org/schemas/1.0.0/mcp.schema.json). Package each layout separately. Keep Codex interface metadata out of portable top-level fields.
+
+For [public submission](https://developers.openai.com/plugins/deploy/submission), remove lifecycle hooks. Check the remote server's extensions.com.openai.auth object, including its OAuth client mode when applicable. Existing public Skills-only listings cannot add MCP in an update. The optional local Codex adapter stays outside both ZIPs. Recheck these constraints before each submission.

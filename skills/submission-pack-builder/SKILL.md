@@ -74,3 +74,7 @@ The pack should contain or reference:
 - exact submission state
 
 Use `../chatgpt-codex-plugin-autopilot/references/submission-checklist.md`, `../chatgpt-codex-plugin-autopilot/references/branding-and-listing.md`, and current official OpenAI documentation as the authority chain.
+
+## Runtime evidence
+
+Run plugin_doctor.py on the extracted candidate with the intended target. Include --existing-skills-only when updating such a listing. Record the ZIP digest, layout, declared transports and any unverified authentication steps. Exclude credentials, request headers, workspace paths and private test records. A local stdio test does not establish a remote connection.

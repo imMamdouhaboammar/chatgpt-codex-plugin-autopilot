@@ -95,3 +95,7 @@ Do not jump straight from product design to submission.
 5. Only after those gates pass, hand the artifact and evidence to `submission-pack-builder`.
 
 If workspace capability planning, branding, or listing work exposes a confused product boundary, return to this Skill instead of polishing around the problem.
+
+## Distribution decision
+
+Record the intended client, current listing architecture and registration method separately. For an existing Skills-only public listing, keep optional local stdio tools outside its ZIP. Before designing a new remote capability, document the service owner, required data, auth mode, failure behavior and what remains available offline. Hand these decisions to plugin-runtime-auditor.

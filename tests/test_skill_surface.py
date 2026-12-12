@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
 SKILL = SKILLS / "chatgpt-codex-plugin-autopilot"
 FOCUSED_SKILLS = [
+    "plugin-runtime-auditor",
     "agentic-repo-discovery",
     "workflow-to-skill-compiler",
     "plugin-experience-architect",

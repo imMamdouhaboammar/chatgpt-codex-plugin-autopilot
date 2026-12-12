@@ -9,6 +9,12 @@ Take an arbitrary repository from agentic-workflow discovery to a verified ChatG
 
 Treat the target repository as authoritative for product behavior and release channels. Never require Riqor, Bun, Node, or a project-specific layout unless the target already requires it.
 
+## Choose a host and format first
+
+Use `plugin-runtime-auditor` before editing any runtime declarations. For an Agent Plugins package, preserve root `plugin.json`, its schema, implicit Skills discovery and the transport types in `mcp.json`. For Codex compatibility, preserve the nested manifest and its explicit component references. Apply Codex-specific checks below only to that layout. A staged artifact must choose a single format.
+
+If the owner connected the optional Plugin Autopilot MCP, use `discover_repo` for candidate ranking, `check_runtime` for distribution findings, `validate_plugin` for the staged directory, then `verify_zip` and `compare_zips` for release evidence. Require a true compatibility result or explicitly report each breaking change. Use trusted local scripts when disconnected. No MCP tool here can edit files, submit, or publish.
+
 ## Operating contract
 
 1. Verify the current **official OpenAI Plugin** and Skill documentation before editing public configuration. Current official docs override remembered schema, examples, limits, and tool availability. Read `references/official-contract.md`, `references/branding-and-listing.md`, `references/host-python-sandbox.md`, and `references/host-workspace-capabilities.md`.
@@ -20,10 +26,10 @@ Treat the target repository as authoritative for product behavior and release ch
 7. Build the host-workspace capability profile with `plugin-experience-architect`. Decide whether the Plugin needs read, list, search, grep, write, patch, shell, and Python. Keep read-only discovery separate from mutation operations.
 8. For Plugins that interact with files, repositories, generated artifacts, or workspace state, install the canonical `host-workspace-operator` Skill with `scripts/install_host_workspace_skill.py`. Do not overwrite a customized existing copy without review.
 9. When deterministic computation, parsing, hashing, archive inspection, or Python-based verification is useful, include and invoke `sandbox-python-executor`. In ChatGPT, explicitly use the **python tool** when it is available. Do not claim execution without execution evidence.
-10. Build or repair `.codex-plugin/plugin.json`, focused Skills, optional `agents/openai.yaml`, optional MCP/app configuration, optional hooks, square branding, and accurate public URLs.
+10. Build or repair the selected manifest, focused Skills, optional `agents/openai.yaml`, optional MCP/app configuration, optional hooks, square branding, and accurate public URLs.
 11. For public preparation, require the product-specific SVG brand pack from `plugin-brand-identity-designer`: `assets/logo-light.svg`, `assets/logo-dark.svg`, and a compact square icon.
 12. Build truthful public metadata through `plugin-directory-listing-writer`: Name, Subtitle, Description, Category, verified Developer name, Website, Customer support, Privacy policy, Terms, Version, Package name, Capabilities, starter prompts, and reviewer material.
-13. Enforce package shape before copy polish. Only `plugin.json` belongs inside `.codex-plugin/`; every intended Skill is an immediate real child directory of `skills/` containing `SKILL.md`.
+13. Enforce package shape before copy polish. For Codex only `plugin.json` belongs inside `.codex-plugin/`; every intended Skill is an immediate real child directory of `skills/` containing `SKILL.md`.
 14. Validate declared paths and assets. Reject outer whitespace, control characters, absolute paths, drive paths, `..` traversal, package escapes, missing files, invalid square branding, secret-shaped files, transient bytecode, and symlinks.
 15. Validate `agents/openai.yaml` when present as fail-closed YAML with the documented mapping/string/boolean/list types. Do not invent dependencies for host-native read/write/search/grep/shell/patch/Python capabilities. Documented Skill dependencies remain limited to the current official contract.
 16. Treat `.app.json` and `.mcp.json` as active only when the manifest declares the matching component.
@@ -200,7 +206,7 @@ See `references/host-python-sandbox.md`.
 
 Check at minimum:
 
-- `.codex-plugin/plugin.json` is present and alone in its manifest directory
+- Verify a single layout, either root `plugin.json` with the Agent Plugins schema or `.codex-plugin/plugin.json` alone in its manifest directory
 - declared component paths are safe and point to documented root locations
 - required logo and composer icon are valid square images
 - public Autopilot-produced Plugins contain committed light/dark SVG variants

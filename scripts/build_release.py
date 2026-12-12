@@ -11,14 +11,25 @@ from pathlib import Path
 from self_check import ROOT, SKILL_REL, stage_plugin, validate_stage
 
 
-def build(out_dir: Path) -> dict:
+def build(out_dir: Path, layout: str = "codex") -> dict:
     manifest = json.loads((ROOT / ".codex-plugin/plugin.json").read_text(encoding="utf-8"))
     version = manifest["version"]
     out_dir.mkdir(parents=True, exist_ok=True)
-    archive = out_dir / f"chatgpt-codex-plugin-autopilot-{version}.zip"
+    suffix = "-portable" if layout == "portable" else ""
+    archive = out_dir / f"chatgpt-codex-plugin-autopilot-{version}{suffix}.zip"
     with tempfile.TemporaryDirectory(prefix="plugin-autopilot-release-") as temp:
         stage = stage_plugin(Path(temp) / "plugin")
         validate_stage(stage)
+        if layout == "portable":
+            if any(key in manifest for key in ("hooks", "apps", "mcpServers")):
+                raise ValueError("Cannot convert a runtime-backed plugin to a Skills-only package")
+            portable = {key: manifest[key] for key in ("name", "version", "description", "author",
+                        "homepage", "repository", "license", "keywords") if key in manifest}
+            portable["$schema"] = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+            (stage / ".codex-plugin/plugin.json").unlink()
+            (stage / ".codex-plugin").rmdir()
+            (stage / "plugin.json").write_text(json.dumps(portable, sort_keys=True, indent=2) + "\n")
+            validate_stage(stage)
         packager = stage / SKILL_REL / "scripts/package_plugin.py"
         proc = subprocess.run(
             ["python3", str(packager), str(stage), str(archive), "--json"],
@@ -34,17 +45,18 @@ def build(out_dir: Path) -> dict:
         )
         if verified.returncode:
             raise RuntimeError(verified.stderr or verified.stdout)
-        inventory = out_dir / "inventory.json"
+        inventory = out_dir / f"inventory{suffix}.json"
         inventory.write_text(verified.stdout, encoding="utf-8")
     digest = hashlib.sha256(archive.read_bytes()).hexdigest()
     if digest != package_report["sha256"]:
         raise RuntimeError("packager SHA256 does not match final archive")
-    sums = out_dir / "SHA256SUMS"
+    sums = out_dir / f"SHA256SUMS{suffix}"
     inventory_hash = hashlib.sha256(inventory.read_bytes()).hexdigest()
-    sums.write_text(f"{digest}  {archive.name}\n{inventory_hash}  inventory.json\n", encoding="utf-8")
+    sums.write_text(f"{digest}  {archive.name}\n{inventory_hash}  {inventory.name}\n", encoding="utf-8")
     return {
         "ok": True,
         "version": version,
+        "format": layout,
         "archive": str(archive),
         "sha256": digest,
         "checksums": str(sums),
@@ -58,10 +70,11 @@ def build(out_dir: Path) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--out-dir", default="dist")
+    parser.add_argument("--format", choices=["codex", "portable"], default="codex")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
     try:
-        report = build(Path(args.out_dir).expanduser().resolve())
+        report = build(Path(args.out_dir).expanduser().resolve(), args.format)
     except Exception as exc:
         if args.json:
             print(json.dumps({"ok": False, "errors": [str(exc)]}, indent=2, sort_keys=True))

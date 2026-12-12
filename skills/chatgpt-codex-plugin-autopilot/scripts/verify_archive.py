@@ -74,7 +74,7 @@ def inspect_archive(archive, expected=None):
         report = validate_plugin(temp)
         if not report["ok"]:
             raise ValueError("; ".join(report["errors"]))
-    result = {key: report[key] for key in ("name", "version", "architecture", "warnings")}
+    result = {key: report[key] for key in ("name", "version", "architecture", "warnings", "format")}
     return dict(result, ok=True, sha256=digest, skills=sorted(report["skills"]), files=files)
 
 
@@ -82,7 +82,7 @@ def compare(old, new):
     before, after = old["files"], new["files"]
     removed = sorted(set(old["skills"]) - set(new["skills"]))
     reasons = [f"removed skill {name}" for name in removed]
-    for key in ("name", "architecture"):
+    for key in ("name", "architecture", "format"):
         if old[key] != new[key]:
             reasons.append(f"{key} changed from {old[key]} to {new[key]}")
     return {

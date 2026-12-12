@@ -65,7 +65,7 @@ def run_analyzer(target_dir: Path) -> dict:
 def run_validator(target_dir: Path) -> dict:
     """Run validation on the target directory, using self_check if available or validate_plugin."""
     self_check = target_dir / "scripts/self_check.py"
-    if self_check.is_file():
+    if target_dir == ROOT.resolve() and self_check.is_file():
         cmd = [sys.executable, str(self_check), "--json"]
         proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(target_dir))
         try:
@@ -94,7 +94,7 @@ def run_packager(target_dir: Path, output_dir: Path) -> dict:
     """Package the target directory into a verified release ZIP."""
     output_dir.mkdir(parents=True, exist_ok=True)
     custom_build_script = target_dir / "scripts/build_release.py"
-    if custom_build_script.is_file():
+    if target_dir == ROOT.resolve() and custom_build_script.is_file():
         cmd = [sys.executable, str(custom_build_script), "--out-dir", str(output_dir), "--json"]
         proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(target_dir))
         try:
@@ -102,7 +102,7 @@ def run_packager(target_dir: Path, output_dir: Path) -> dict:
         except Exception as exc:
             return {"ok": False, "errors": [f"build_release failed: {proc.stderr or proc.stdout or exc}"]}
 
-    manifest_path = target_dir / ".codex-plugin/plugin.json"
+    manifest_path = target_dir / ("plugin.json" if (target_dir / "plugin.json").is_file() else ".codex-plugin/plugin.json")
     if not manifest_path.is_file():
         return {"ok": False, "errors": [f"missing manifest at {manifest_path}"]}
     try:
@@ -434,7 +434,7 @@ def create_pr_with_scaffold(
         scaffolded.append(rel_path)
 
     # 1. Manifest
-    if not (target_dir / ".codex-plugin/plugin.json").is_file():
+    if not any((target_dir / p).is_file() for p in ("plugin.json", ".codex-plugin/plugin.json")):
         plugin_json = _build_plugin_json(target_dir, analysis)
         _write_scaffold(".codex-plugin/plugin.json", json.dumps(plugin_json, indent=2) + "\n")
 
@@ -704,7 +704,7 @@ def main(argv: list[str] | None = None) -> int:
             write_summary(render_markdown_summary(action_mode, {"ok": False, "errors": [err_msg]}, target_dir, "unknown"))
         return 1 if fail_on_error else 0
 
-    has_plugin_manifest = (target_dir / ".codex-plugin/plugin.json").is_file()
+    has_plugin_manifest = any((target_dir / p).is_file() for p in ("plugin.json", ".codex-plugin/plugin.json"))
 
     report: dict = {}
     actual_mode = action_mode

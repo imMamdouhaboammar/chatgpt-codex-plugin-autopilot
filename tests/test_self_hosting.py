@@ -19,7 +19,7 @@ class SelfHostingTests(unittest.TestCase):
         report = json.loads(proc.stdout)
         self.assertTrue(report["ok"])
         self.assertEqual(report["architecture"], "skills-only")
-        self.assertEqual(report["skills"], 9)
+        self.assertEqual(report["skills"], 10)
 
     def test_validator_rejects_transient_python_bytecode(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -63,7 +63,7 @@ class SelfHostingTests(unittest.TestCase):
             self.assertEqual(first_bytes, second_bytes)
             self.assertEqual(hashlib.sha256(first_bytes).hexdigest(), first_report["sha256"])
             self.assertEqual(first_report["sha256"], second_report["sha256"])
-            self.assertEqual(first_report["skills"], 9)
+            self.assertEqual(first_report["skills"], 10)
             sums = (out / "SHA256SUMS").read_text(encoding="utf-8")
             self.assertIn(first_report["sha256"], sums)
             with zipfile.ZipFile(archive) as zf:

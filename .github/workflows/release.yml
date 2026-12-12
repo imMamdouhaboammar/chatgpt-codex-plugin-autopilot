@@ -61,12 +61,27 @@ jobs:
           unzip -t "${a[0]}"
           unzip -Z1 "${a[0]}"
 
+      - name: Verify portable build and MCP adapter
+        run: |
+          set -euo pipefail
+          python3 skills/chatgpt-codex-plugin-autopilot/scripts/plugin_doctor.py . --json
+          for output in dist-a dist-b; do
+            python3 scripts/build_release.py --out-dir "$output" --format portable
+            (cd "$output" && sha256sum -c SHA256SUMS-portable)
+          done
+          cmp dist-a/SHA256SUMS-portable dist-b/SHA256SUMS-portable
+          python3 -m venv "$RUNNER_TEMP/mcp"
+          source "$RUNNER_TEMP/mcp/bin/activate"
+          python -m pip install -r scripts/requirements-mcp.txt
+          python -m unittest discover -s tests -p test_mcp_stdio.py -v
+
       - name: Stage verified release assets
         run: |
           mkdir -p verified-assets
           cp dist-a/chatgpt-codex-plugin-autopilot-*.zip verified-assets/
           cp dist-a/SHA256SUMS verified-assets/
           cp dist-a/inventory.json verified-assets/
+          cp dist-a/inventory-portable.json dist-a/SHA256SUMS-portable verified-assets/
           cp submission/reviewer-packet.json verified-assets/
 
       - name: Upload verified release assets
@@ -95,6 +110,7 @@ jobs:
         run: |
           set -euo pipefail
           cd dist-release && sha256sum -c SHA256SUMS
+          sha256sum -c SHA256SUMS-portable
 
       - name: Create GitHub Release
         env:
@@ -104,6 +120,8 @@ jobs:
             dist-release/chatgpt-codex-plugin-autopilot-*.zip \
             dist-release/SHA256SUMS \
             dist-release/inventory.json \
+            dist-release/inventory-portable.json \
+            dist-release/SHA256SUMS-portable \
             dist-release/reviewer-packet.json \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
@@ -119,3 +137,4 @@ jobs:
           mkdir -p dist-download
           gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir dist-download
           cd dist-download && sha256sum -c SHA256SUMS
+          sha256sum -c SHA256SUMS-portable

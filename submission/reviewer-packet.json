@@ -6,7 +6,7 @@
   "note": "Repository-maintained reviewer packet for preparing the OpenAI plugin submission form. This is not an OpenAI upload schema.",
   "plugin": {
     "name": "chatgpt-codex-plugin-autopilot",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "architecture": "skills-only",
     "displayName": "Plugin Autopilot",
     "developerName": "Mamdouh Aboammar",
@@ -22,6 +22,7 @@
     "composerIcon": "./assets/mark.svg"
   },
   "skills": [
+    {"name": "plugin-runtime-auditor", "path": "./skills/plugin-runtime-auditor"},
     {
       "name": "chatgpt-codex-plugin-autopilot",
       "path": "./skills/chatgpt-codex-plugin-autopilot"
@@ -61,7 +62,7 @@
   ],
   "starterPrompts": [
     "Turn this agentic repository into a clean ChatGPT/Codex Plugin.",
-    "Find the reusable workflows and add safe host workspace operations where they help.",
+    "Check this plugin for Codex and Agent Plugins compatibility, including MCP configuration.",
     "Audit and package this Plugin, using the python tool to run verification when available."
   ],
   "positiveTests": [
@@ -194,5 +195,5 @@
     "required": true,
     "status": "verify-in-openai-platform"
   },
-  "releaseNotes": "Plugin Autopilot 2.0.0 adds offline ZIP verification, SHA256 inventories, release comparisons and an optional compatibility check for removed Skills, renamed plugins and architecture changes."
+  "releaseNotes": "Version 2.1.0 supports portable Skills builds and runtime checks for Codex and Agent Plugins. The optional local MCP server is distributed separately in the source repository."
 }

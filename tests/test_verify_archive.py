@@ -31,7 +31,7 @@ class ArchiveTests(unittest.TestCase):
     def test_inventory(self):
         digest = hashlib.sha256(self.archive.read_bytes()).hexdigest()
         report = self.check(self.archive, "--sha256", digest)
-        self.assertEqual(len(report["skills"]), 9)
+        self.assertEqual(len(report["skills"]), 10)
         self.assertIn("LICENSE", report["files"])
         self.assertEqual(report, self.check(self.archive))
 

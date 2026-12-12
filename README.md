@@ -4,7 +4,7 @@
 [![Release](https://img.shields.io/github/v/release/imMamdouhaboammar/chatgpt-codex-plugin-autopilot?label=release&color=4F6FFF)](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![Marketplace](https://img.shields.io/badge/GitHub%20Marketplace-Plugin%20Autopilot-blue?logo=github)](https://github.com/marketplace/actions/chatgpt-codex-plugin-autopilot)
-[![Skills: 9](https://img.shields.io/badge/skills-9-blueviolet)](./skills/)
+[![Skills: 10](https://img.shields.io/badge/skills-10-blueviolet)](./skills/)
 [![Tests](https://img.shields.io/badge/tests-unittest-blue)](./tests/)
 [![Author: Mamdouh Aboammar](https://img.shields.io/badge/author-Mamdouh%20Aboammar-orange)](https://github.com/imMamdouhaboammar)
 
@@ -37,6 +37,48 @@ bun add -g chatgpt-codex-plugin-autopilot
 ```
 
 Supported AI harnesses: **Claude Code**, **Gemini CLI / Antigravity**, **Codex**, **Cursor**.
+
+## Codex and Agent Plugins
+
+From a trusted source checkout, install through a local Codex marketplace:
+
+```bash
+codex plugin marketplace add "$PWD"
+codex plugin add chatgpt-codex-plugin-autopilot@plugin-autopilot
+```
+
+Choose one build per installation. Both expose the same ten Skills and share an identifier.
+
+| Audience | Build command | Manifest |
+|---|---|---|
+| Codex compatibility and existing listing | `python3 scripts/build_release.py` | `.codex-plugin/plugin.json` |
+| Agent Plugins 1.0.0 Skills hosts | `python3 scripts/build_release.py --format portable` | `plugin.json` |
+
+Each creates its own ZIP, inventory and checksum file in `dist/`. Run `(cd dist && sha256sum -c SHA256SUMS && sha256sum -c SHA256SUMS-portable)` after building both. Portable validation targets versioned Skills packages with descriptions. Runtime-backed portable packages can be inspected, but this builder refuses to strip their runtime. Directory listing generation uses the Codex source manifest.
+
+### Optional local MCP for Codex
+
+Use the source checkout and Python 3.10+ for this adapter. Set the workspace to a narrow directory containing just the repositories and ZIPs to review. The server runs over stdio, makes no remote calls, and returns results to the connected client. It has no write, shell or publishing tools. Keep the source checkout available after registration.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/requirements-mcp.txt
+codex mcp add plugin-autopilot -- "$PWD/.venv/bin/python" "$PWD/scripts/autopilot_mcp.py" --root "/absolute/path/to/review-workspace"
+codex mcp get plugin-autopilot
+# To disconnect later: codex mcp remove plugin-autopilot
+```
+
+| Tool | Example arguments | Result |
+|---|---|---|
+| `discover_repo` | `{"path":"source"}` | Workflow counts and up to 25 ranked candidates |
+| `validate_plugin` | `{"path":"stage"}` | Package defects and Skill inventory |
+| `check_runtime` | `{"path":"stage","target":"public","existing_skills_only":true}` | Transport, hooks and authentication findings |
+| `verify_zip` | `{"path":"candidate.zip"}` | ZIP integrity, optionally pinned with `sha256` |
+| `compare_zips` | `{"baseline":"old.zip","candidate":"new.zip"}` | File changes and compatibility findings |
+
+For example, ask Codex to compare two releases, identify removed Skills, then check the staged directory for public submission blockers. Use `compatible` for the comparison decision. A successful comparison can report incompatibilities.
+
+The ZIPs do not register this server. For offline diagnostics without MCP use `python3 skills/chatgpt-codex-plugin-autopilot/scripts/plugin_doctor.py /path/to/stage --target public --json`. The doctor checks runtime declarations only. Run package validation separately. See [OpenAI packaging](https://developers.openai.com/plugins/build/plugins), [submission](https://developers.openai.com/plugins/deploy/submission) and [Codex MCP](https://developers.openai.com/codex/mcp).
 
 ## Quick start
 
@@ -432,11 +474,12 @@ The Plugin Directory is the public discovery surface across ChatGPT and Codex. P
 
 The current OpenAI contract can change. Plugin Autopilot therefore requires re-checking official OpenAI documentation before public submission or when changing tool/dependency declarations.
 
-## Skills included (9)
+## Skills included (10)
 
 | Skill | Purpose |
 |---|---|
 | `chatgpt-codex-plugin-autopilot` | Main orchestrator — conversion, validation, packaging, submission |
+| `plugin-runtime-auditor` | Check package format, MCP authentication and host compatibility |
 | `agentic-repo-discovery` | Find candidate agentic workflows and set the public/private boundary |
 | `workflow-to-skill-compiler` | Convert playbooks, commands, and prompts into portable Skills |
 | `plugin-experience-architect` | Define public Skill set, architecture, and discovery behavior |

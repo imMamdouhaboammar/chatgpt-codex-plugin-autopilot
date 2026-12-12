@@ -61,3 +61,7 @@ Reject the compilation if:
 ## Handoff
 
 After compilation, pass the Skill set and its workspace-capability needs to `plugin-experience-architect`. The experience brief should state which host-native operations the Plugin benefits from and which are mutation-capable. Then run the main Autopilot generation and validation gates.
+
+## Tool routing tests
+
+For each tool-dependent step, write one prompt that should invoke it, one similar prompt that should stay local, and the expected outcome when the tool is absent. Separate permission to inspect from permission to modify. Keep tool arguments relative to the selected workspace and check structured outcomes before passing evidence to another Skill.

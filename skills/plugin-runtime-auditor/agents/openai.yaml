@@ -1,0 +1,9 @@
+interface:
+  display_name: "Plugin Runtime Auditor"
+  short_description: "Check plugin and MCP setup"
+  default_prompt: "Check the manifest, MCP settings and distribution requirements for this plugin."
+policy:
+  products:
+    - CHAT
+    - CODEX
+  allow_implicit_invocation: true

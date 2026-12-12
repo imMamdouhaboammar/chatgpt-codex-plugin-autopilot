@@ -9,3 +9,4 @@ dist-b/
 harness-badge.svg
 harness-report.json
 harness-report.md
+.venv/

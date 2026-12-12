@@ -2,7 +2,7 @@
 
 Last updated: 2026-08-13
 
-Plugin Autopilot is a skills-only developer tool. It does not operate a publisher-hosted backend, user account service, telemetry collector, analytics endpoint, advertising service, or remote data store.
+The distributed ZIPs contain Skills only. The source checkout also offers an optional local stdio MCP adapter. It reads the selected workspace and returns file names, validation findings and hashes to the connected client, whose retention policy applies. It does not operate a publisher-hosted backend, user account service, telemetry collector, analytics endpoint, advertising service, or remote data store.
 
 ## Data collected by the publisher
 

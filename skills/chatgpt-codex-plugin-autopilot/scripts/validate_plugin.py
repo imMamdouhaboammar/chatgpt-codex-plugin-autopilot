@@ -1418,6 +1418,135 @@ def _walk(root: Path, errors: list[str], exclusions: list[str]) -> tuple[list[Pa
     return sorted(files), entry_count, total
 
 
+PORTABLE_SCHEMA = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
+
+
+def _portable_profile(root, manifest, errors):
+    """Agent Plugins 1.0.0, restricted to reproducible Skills releases."""
+    if (root / ".codex-plugin").exists():
+        errors.append("ambiguous plugin layout: choose one manifest per artifact")
+    if manifest.get("$schema") != PORTABLE_SCHEMA:
+        errors.append("unsupported portable plugin schema")
+    fields = {"$schema", "name", "version", "description", "author", "homepage",
+              "repository", "license", "keywords", "extensions"}
+    for field in sorted(manifest.keys() - fields):
+        errors.append(f"unsupported portable manifest field: {field}")
+    for field in ("homepage", "repository", "license"):
+        if field in manifest and not isinstance(manifest[field], str):
+            errors.append(f"{field} must be a string")
+    author = manifest.get("author", {})
+    if (not isinstance(author, dict) or author.keys() - {"name", "email", "url"}
+            or not all(isinstance(v, str) for v in author.values())):
+        errors.append("invalid portable author")
+    keywords = manifest.get("keywords", [])
+    if not isinstance(keywords, list) or not all(isinstance(k, str) for k in keywords):
+        errors.append("invalid portable keywords")
+    extensions = manifest.get("extensions", {})
+    if not isinstance(extensions, dict) or not all(isinstance(v, dict) for v in extensions.values()):
+        errors.append("invalid portable extensions")
+    for path in ("mcp.json", ".mcp.json", ".app.json", "hooks", "hooks.json"):
+        if (root / path).exists():
+            errors.append(f"{path} is outside the portable Skills profile, use plugin_doctor.py for runtime review")
+
+
+def _validate_interface(root, manifest, has_mcp, errors, warnings):
+    interface = manifest.get("interface")
+    if not isinstance(interface, dict):
+        _error(errors, "manifest interface is required and must be an object")
+        interface = {}
+    for field, limit in (("displayName", 30), ("shortDescription", 30), ("longDescription", 4000), ("developerName", 80)):
+        value = interface.get(field)
+        if not isinstance(value, str) or not value:
+            _error(errors, f"interface.{field} is required")
+        elif len(value) > limit:
+            _error(errors, f"interface.{field} exceeds final directory limit of {limit} characters")
+        if field in {"displayName", "shortDescription", "developerName"} and isinstance(value, str):
+            if "\n" in value or "\r" in value:
+                _error(errors, f"interface.{field} must fit on one line")
+
+    category = interface.get("category")
+    if not isinstance(category, str) or not category:
+        _error(errors, "interface.category is required for final directory submission")
+    elif category not in CATEGORIES:
+        _error(errors, f"interface.category is unsupported: {category}")
+
+    capabilities = interface.get("capabilities")
+    if capabilities is not None:
+        if not isinstance(capabilities, list) or len(capabilities) > 20:
+            _error(errors, "interface.capabilities must be an array with at most 20 items")
+        elif any(not isinstance(item, str) or not item or len(item) > 120 or "\n" in item or "\r" in item for item in capabilities):
+            _error(errors, "each interface.capabilities item must be a non-empty one-line string <=120 characters")
+
+    starter_prompt_count = 0
+    prompts = interface.get("defaultPrompt")
+    if prompts is not None:
+        prompt_list = [prompts] if isinstance(prompts, str) else prompts if isinstance(prompts, list) else None
+        if prompt_list is None:
+            _error(errors, "interface.defaultPrompt must be a string or list of strings")
+        else:
+            starter_prompt_count = len(prompt_list)
+            if len(prompt_list) > 3:
+                _error(errors, "interface.defaultPrompt must contain at most 3 prompts")
+            normalized_prompts: set[str] = set()
+            for prompt in prompt_list:
+                if not isinstance(prompt, str) or not prompt.strip():
+                    _error(errors, "each interface.defaultPrompt must be a non-empty string")
+                    continue
+                if len(prompt) > 128 or "\n" in prompt or "\r" in prompt:
+                    _error(errors, "each interface.defaultPrompt must be one line and <=128 characters")
+                if re.search(r"(?<![A-Za-z0-9._%+-])@[A-Za-z0-9_-]+", prompt):
+                    _error(errors, "interface.defaultPrompt must not contain an app @mention")
+                normalized_prompt = " ".join(unicodedata.normalize("NFKC", prompt).split()).casefold()
+                if normalized_prompt in normalized_prompts:
+                    _error(errors, "interface.defaultPrompt entries must be unique after normalization")
+                normalized_prompts.add(normalized_prompt)
+
+    _validate_brand_color(interface, "brandColor", "#FFFFFF", errors)
+    _validate_brand_color(interface, "brandColorDark", "#212121", errors)
+
+    for field in ("websiteURL", "privacyPolicyURL", "termsOfServiceURL", "supportURL"):
+        _https(interface.get(field), field, errors, required=has_mcp)
+    _validate_image(root, "logo", interface.get("logo"), errors)
+    _validate_image(root, "composerIcon", interface.get("composerIcon"), errors)
+
+    screenshots = interface.get("screenshots")
+    if screenshots is not None:
+        if not has_mcp:
+            _error(errors, "screenshot_configuration_excluded: Skills-only ZIP uploads must not include interface.screenshots")
+        elif not isinstance(screenshots, list):
+            _error(errors, "interface.screenshots must be a list of relative asset paths")
+        else:
+            _warning(warnings, "interface.screenshots require MCP custom UI; local preflight cannot prove custom UI exists")
+            if starter_prompt_count == 0 or len(screenshots) != starter_prompt_count:
+                _error(errors, "interface.screenshots must include exactly one PNG or JPEG for every starter prompt")
+            for index, screenshot in enumerate(screenshots):
+                candidate = _relative_file_path(root, f"interface.screenshots[{index}]", screenshot, errors, require_dot_prefix=True)
+                if candidate is None:
+                    continue
+                suffix = candidate.suffix.lower()
+                if suffix not in {".png", ".jpg", ".jpeg"}:
+                    _error(errors, f"interface.screenshots[{index}] must be a PNG or JPEG image")
+                    continue
+                result = _read_regular_package_bytes(
+                    root,
+                    candidate,
+                    f"interface.screenshots[{index}] asset",
+                    errors,
+                    max_bytes=MAX_IMAGE,
+                )
+                if result is None:
+                    continue
+                data, _ = result
+                try:
+                    width, height = _image_size(suffix, data)
+                except Exception as exc:
+                    _error(errors, f"interface.screenshots[{index}] image unreadable: {screenshot}: {exc}")
+                    continue
+                if width != 706 or height < 400 or height > 860:
+                    _error(errors, f"interface.screenshots[{index}] must be 706px wide and 400-860px tall")
+
+
+
 def validate_plugin(plugin_root: str, exclusions: list[str] | None = None) -> dict:
     root = Path(plugin_root).expanduser().resolve()
     exclusions = sorted({item for item in (exclusions or []) if item})
@@ -1432,8 +1561,10 @@ def validate_plugin(plugin_root: str, exclusions: list[str] | None = None) -> di
             "warnings": [],
         }
 
-    _validate_codex_plugin_directory(root, errors)
-    manifest_path = root / ".codex-plugin" / "plugin.json"
+    portable = (root / "plugin.json").exists()
+    if not portable:
+        _validate_codex_plugin_directory(root, errors)
+    manifest_path = root / ("plugin.json" if portable else ".codex-plugin/plugin.json")
     manifest = _load_json_package_file(
         root,
         manifest_path,
@@ -1443,7 +1574,12 @@ def validate_plugin(plugin_root: str, exclusions: list[str] | None = None) -> di
     )
 
     name = manifest.get("name")
-    if not isinstance(name, str) or not PLUGIN_NAME.fullmatch(name):
+    if portable:
+        _portable_profile(root, manifest, errors)
+        if not isinstance(name, str) or len(name) > 64 or not re.fullmatch(
+                r"(?!.*(?:--|\.\.))[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?", name):
+            errors.append("invalid portable plugin name")
+    elif not isinstance(name, str) or not PLUGIN_NAME.fullmatch(name):
         _error(errors, "plugin name must be 1..64 characters using supported ASCII letters, digits, _ or -")
     version = manifest.get("version")
     if not isinstance(version, str) or len(version) > 64 or not SEMVER.fullmatch(version):
@@ -1453,7 +1589,7 @@ def validate_plugin(plugin_root: str, exclusions: list[str] | None = None) -> di
         _error(errors, "plugin description is required and must be <=1024 characters")
     author = manifest.get("author")
     author_name = author.get("name") if isinstance(author, dict) else None
-    if not isinstance(author_name, str) or not author_name or len(author_name) > 120:
+    if not portable and (not isinstance(author_name, str) or not author_name or len(author_name) > 120):
         _error(errors, "author.name is required and must be <=120 characters")
     if isinstance(author, dict):
         _public_https(author.get("url"), "author.url", errors, 2048)
@@ -1599,100 +1735,8 @@ def validate_plugin(plugin_root: str, exclusions: list[str] | None = None) -> di
     if not has_skills and not has_mcp:
         _error(errors, "plugin must contain at least one Skill or an MCP-backed capability")
 
-    interface = manifest.get("interface")
-    if not isinstance(interface, dict):
-        _error(errors, "manifest interface is required and must be an object")
-        interface = {}
-    for field, limit in (("displayName", 30), ("shortDescription", 30), ("longDescription", 4000), ("developerName", 80)):
-        value = interface.get(field)
-        if not isinstance(value, str) or not value:
-            _error(errors, f"interface.{field} is required")
-        elif len(value) > limit:
-            _error(errors, f"interface.{field} exceeds final directory limit of {limit} characters")
-        if field in {"displayName", "shortDescription", "developerName"} and isinstance(value, str):
-            if "\n" in value or "\r" in value:
-                _error(errors, f"interface.{field} must fit on one line")
-
-    category = interface.get("category")
-    if not isinstance(category, str) or not category:
-        _error(errors, "interface.category is required for final directory submission")
-    elif category not in CATEGORIES:
-        _error(errors, f"interface.category is unsupported: {category}")
-
-    capabilities = interface.get("capabilities")
-    if capabilities is not None:
-        if not isinstance(capabilities, list) or len(capabilities) > 20:
-            _error(errors, "interface.capabilities must be an array with at most 20 items")
-        elif any(not isinstance(item, str) or not item or len(item) > 120 or "\n" in item or "\r" in item for item in capabilities):
-            _error(errors, "each interface.capabilities item must be a non-empty one-line string <=120 characters")
-
-    starter_prompt_count = 0
-    prompts = interface.get("defaultPrompt")
-    if prompts is not None:
-        prompt_list = [prompts] if isinstance(prompts, str) else prompts if isinstance(prompts, list) else None
-        if prompt_list is None:
-            _error(errors, "interface.defaultPrompt must be a string or list of strings")
-        else:
-            starter_prompt_count = len(prompt_list)
-            if len(prompt_list) > 3:
-                _error(errors, "interface.defaultPrompt must contain at most 3 prompts")
-            normalized_prompts: set[str] = set()
-            for prompt in prompt_list:
-                if not isinstance(prompt, str) or not prompt.strip():
-                    _error(errors, "each interface.defaultPrompt must be a non-empty string")
-                    continue
-                if len(prompt) > 128 or "\n" in prompt or "\r" in prompt:
-                    _error(errors, "each interface.defaultPrompt must be one line and <=128 characters")
-                if re.search(r"(?<![A-Za-z0-9._%+-])@[A-Za-z0-9_-]+", prompt):
-                    _error(errors, "interface.defaultPrompt must not contain an app @mention")
-                normalized_prompt = " ".join(unicodedata.normalize("NFKC", prompt).split()).casefold()
-                if normalized_prompt in normalized_prompts:
-                    _error(errors, "interface.defaultPrompt entries must be unique after normalization")
-                normalized_prompts.add(normalized_prompt)
-
-    _validate_brand_color(interface, "brandColor", "#FFFFFF", errors)
-    _validate_brand_color(interface, "brandColorDark", "#212121", errors)
-
-    for field in ("websiteURL", "privacyPolicyURL", "termsOfServiceURL", "supportURL"):
-        _https(interface.get(field), field, errors, required=has_mcp)
-    _validate_image(root, "logo", interface.get("logo"), errors)
-    _validate_image(root, "composerIcon", interface.get("composerIcon"), errors)
-
-    screenshots = interface.get("screenshots")
-    if screenshots is not None:
-        if not has_mcp:
-            _error(errors, "screenshot_configuration_excluded: Skills-only ZIP uploads must not include interface.screenshots")
-        elif not isinstance(screenshots, list):
-            _error(errors, "interface.screenshots must be a list of relative asset paths")
-        else:
-            _warning(warnings, "interface.screenshots require MCP custom UI; local preflight cannot prove custom UI exists")
-            if starter_prompt_count == 0 or len(screenshots) != starter_prompt_count:
-                _error(errors, "interface.screenshots must include exactly one PNG or JPEG for every starter prompt")
-            for index, screenshot in enumerate(screenshots):
-                candidate = _relative_file_path(root, f"interface.screenshots[{index}]", screenshot, errors, require_dot_prefix=True)
-                if candidate is None:
-                    continue
-                suffix = candidate.suffix.lower()
-                if suffix not in {".png", ".jpg", ".jpeg"}:
-                    _error(errors, f"interface.screenshots[{index}] must be a PNG or JPEG image")
-                    continue
-                result = _read_regular_package_bytes(
-                    root,
-                    candidate,
-                    f"interface.screenshots[{index}] asset",
-                    errors,
-                    max_bytes=MAX_IMAGE,
-                )
-                if result is None:
-                    continue
-                data, _ = result
-                try:
-                    width, height = _image_size(suffix, data)
-                except Exception as exc:
-                    _error(errors, f"interface.screenshots[{index}] image unreadable: {screenshot}: {exc}")
-                    continue
-                if width != 706 or height < 400 or height > 860:
-                    _error(errors, f"interface.screenshots[{index}] must be 706px wide and 400-860px tall")
+    if not portable:
+        _validate_interface(root, manifest, has_mcp, errors, warnings)
 
     files, entry_count, total_bytes = _walk(root, errors, exclusions)
     if not exclusions:
@@ -1700,6 +1744,7 @@ def validate_plugin(plugin_root: str, exclusions: list[str] | None = None) -> di
 
     return {
         "ok": not errors,
+        "format": "portable" if portable else "codex",
         "pluginRoot": str(root),
         "name": name if isinstance(name, str) else "",
         "version": version if isinstance(version, str) else "",

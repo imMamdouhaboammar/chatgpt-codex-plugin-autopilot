@@ -1,5 +1,5 @@
 # llms.txt — Machine-readable index for LLM agents
-# chatgpt-codex-plugin-autopilot v2.0.0
+# chatgpt-codex-plugin-autopilot v2.1.0
 # Copyright (c) 2026 Mamdouh Aboammar — MIT License
 # https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot
 # Standard: https://llmstxt.org
@@ -18,7 +18,9 @@
 
 - [plugin.json](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/.codex-plugin/plugin.json): Authoritative plugin metadata — version, author, capabilities, URLs
 
-## Skills (9)
+## Skills (10)
+
+- [plugin-runtime-auditor/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/plugin-runtime-auditor/SKILL.md): Runtime compatibility checks
 
 - [chatgpt-codex-plugin-autopilot/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/chatgpt-codex-plugin-autopilot/SKILL.md): Main orchestrator skill
 - [agentic-repo-discovery/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/agentic-repo-discovery/SKILL.md): Repository workflow discovery

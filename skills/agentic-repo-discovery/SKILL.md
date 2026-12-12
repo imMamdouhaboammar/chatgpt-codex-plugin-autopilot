@@ -37,3 +37,7 @@ Return a concise conversion brief containing:
 - next conversion actions
 
 Do not generate Plugin configuration before this boundary is clear.
+
+## Layout handoff
+
+Record the analyzer's manifest.format and distinguish the repository root from the installable plugin directory. A root plugin.json with the Agent Plugins schema discovers skills implicitly. If both layouts occur at one root, ask the runtime auditor to separate their staging paths. If discovery returns only a ranked sample, inspect remaining candidates before excluding any public workflow.
