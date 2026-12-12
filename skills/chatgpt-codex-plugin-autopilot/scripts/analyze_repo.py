@@ -8,6 +8,10 @@ import re
 from collections import Counter
 from pathlib import Path
 from typing import Iterable
+import sys
+
+sys.dont_write_bytecode = True
+from validate_plugin import sensitive_path
 
 IGNORED_DIRS = {
     ".git", ".hg", ".svn", ".idea", ".vscode", "node_modules", "vendor",
@@ -38,12 +42,12 @@ def iter_files(root: Path, max_files: int) -> Iterable[Path]:
     count = 0
     for dirpath, dirnames, filenames in os.walk(root, topdown=True, followlinks=False):
         dirnames[:] = sorted(
-            (name for name in dirnames if name not in IGNORED_DIRS),
+            (name for name in dirnames if name not in IGNORED_DIRS and not sensitive_path(Path(name))),
             key=str.lower,
         )
         for filename in sorted(filenames, key=str.lower):
             path = Path(dirpath) / filename
-            if path.is_symlink() or not path.is_file():
+            if sensitive_path(path.relative_to(root)) or path.is_symlink() or not path.is_file():
                 continue
             yield path
             count += 1

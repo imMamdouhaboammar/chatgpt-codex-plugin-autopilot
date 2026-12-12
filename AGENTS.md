@@ -8,7 +8,7 @@
 
 It packages and validates the same Skills it uses to convert other repositories.
 
-## Available Skills (10 total)
+## Available Skills (18 total)
 
 All skills live in `skills/`. Load the relevant SKILL.md before acting.
 
@@ -24,13 +24,21 @@ All skills live in `skills/`. Load the relevant SKILL.md before acting.
 | `plugin-brand-identity-designer` | `skills/plugin-brand-identity-designer/SKILL.md` | Create SVG brand identity (light + dark + icon) |
 | `plugin-directory-listing-writer` | `skills/plugin-directory-listing-writer/SKILL.md` | Prepare Plugin Directory metadata and reviewer pack |
 | `submission-pack-builder` | `skills/submission-pack-builder/SKILL.md` | Assemble submission evidence |
+| `plugin-guidelines-auditor` | `skills/plugin-guidelines-auditor/SKILL.md` | Review a plugin against OpenAI directory guidelines |
+| `skill-behavior-auditor` | `skills/skill-behavior-auditor/SKILL.md` | Inspect Skill instructions for unsafe tool routing or conflicting directives |
+| `privacy-reviewer` | `skills/privacy-reviewer/SKILL.md` | Trace data flow and minimize exposure before packaging |
+| `permission-auditor` | `skills/permission-auditor/SKILL.md` | Check whether proposed actions fit the user’s authorization |
+| `metadata-quality-reviewer` | `skills/metadata-quality-reviewer/SKILL.md` | Review listing language, claims, category and starter prompts |
+| `plugin-evaluator` | `skills/plugin-evaluator/SKILL.md` | Design and run positive, negative and edge-case plugin evaluations |
+| `submission-readiness-check` | `skills/submission-readiness-check/SKILL.md` | Decide which submission requirements remain before upload |
+| `guidelines-sync` | `skills/guidelines-sync/SKILL.md` | Compare numbered OpenAI guideline snapshots for changes |
 
 ## Key scripts
 
 | Script | Purpose |
 |---|---|
 | `bash init.sh` | **Copy-in engine init** — verify Python, count skills, run self-check + tests, confirm ownership |
-| `python3 scripts/self_check.py` | Validate release surface (skills=10, manifests present) |
+| `python3 scripts/self_check.py` | Validate release surface (skills=18, manifests present) |
 | `python3 -m unittest discover -s tests -v` | Run all regression tests |
 | `python3 scripts/build_release.py --out-dir dist` | Build deterministic ZIP release |
 | `python3 skills/chatgpt-codex-plugin-autopilot/scripts/analyze_repo.py <path> --json` | Analyze a repo for plugin conversion |

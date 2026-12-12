@@ -1,6 +1,6 @@
 {
   "name": "chatgpt-codex-plugin-autopilot",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Convert agentic repositories into focused ChatGPT/Codex Plugins with validated, deterministic packaging",
   "author": "Mamdouh Aboammar",
   "license": "MIT",

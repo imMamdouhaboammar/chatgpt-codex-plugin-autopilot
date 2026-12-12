@@ -15,7 +15,7 @@ import zipfile
 
 sys.dont_write_bytecode = True
 from package_plugin import MAX_ARCHIVE
-from validate_plugin import MAX_ENTRIES, MAX_MEMBER, MAX_MEMBER_PATH, MAX_TOTAL, validate_plugin
+from validate_plugin import MAX_ENTRIES, MAX_MEMBER, MAX_MEMBER_PATH, MAX_TOTAL, sensitive_path, CREDENTIAL, validate_plugin
 
 
 def check_members(entries):
@@ -27,7 +27,7 @@ def check_members(entries):
         name = entry.filename
         parts = name.removesuffix("/").split("/")
         kind = stat.S_IFMT(entry.external_attr >> 16)
-        if (entry.orig_filename != name or len(name.encode()) > MAX_MEMBER_PATH
+        if (sensitive_path(Path(name)) or entry.orig_filename != name or len(name.encode()) > MAX_MEMBER_PATH
                 or any(ord(c) < 32 or c in "\\:" for c in name)
                 or any(p in ("", ".", "..") or p.endswith((" ", ".")) for p in parts)
                 or entry.file_size > MAX_MEMBER or (entry.is_dir() and entry.file_size)
@@ -62,6 +62,8 @@ def inspect_archive(archive, expected=None):
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             content = z.read(item)
+            if CREDENTIAL.search(content):
+                raise ValueError("Possible credential detected before writing ZIP member")
             if len(content) != item.file_size:
                 raise ValueError("inconsistent member size")
             with target.open("xb") as output:

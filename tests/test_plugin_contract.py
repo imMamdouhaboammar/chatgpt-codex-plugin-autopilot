@@ -38,7 +38,7 @@ class PluginContractTests(unittest.TestCase):
             self.assertIn(capability, interface["capabilities"])
         for key in ("websiteURL", "privacyPolicyURL", "termsOfServiceURL"):
             self.assertTrue(interface[key].startswith("https://"), key)
-        self.assertNotIn("supportURL", interface)
+        self.assertEqual(interface["supportURL"], interface["websiteURL"] + "/blob/main/SUPPORT.md")
         for forbidden in ("grep", "write", "shell", "code_interpreter"):
             self.assertNotIn(forbidden, data)
 

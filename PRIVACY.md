@@ -1,6 +1,6 @@
 # Privacy
 
-Last updated: 2026-08-13
+Last updated 2026-12-12
 
 The distributed ZIPs contain Skills only. The source checkout also offers an optional local stdio MCP adapter. It reads the selected workspace and returns file names, validation findings and hashes to the connected client, whose retention policy applies. It does not operate a publisher-hosted backend, user account service, telemetry collector, analytics endpoint, advertising service, or remote data store.
 
@@ -27,3 +27,9 @@ Publisher retention through Plugin Autopilot: none. Files or logs created in the
 Users can stop using, disable, or uninstall the Plugin and can revoke access to any connected tools through the relevant host or service. Repository artifacts produced by the workflow remain under the user's repository and filesystem controls.
 
 For privacy questions or a suspected documentation mismatch, use the public support channel described in `SUPPORT.md` without posting credentials or private repository contents.
+
+## Review inputs and reports
+
+Use a sanitized working copy. File names, contributor names, email addresses and paths in supplied files can identify people. Keep payment data, health records, government identifiers, credentials and unrelated personal data out of the workspace. The scanner checks common sensitive paths before reading and looks for credential patterns in staged files. It can miss sensitive data. Review reports include locations and rule identifiers, so redact identifying paths before sharing.
+
+The optional review service processes requests locally and returns findings to the connected client. It does not retain a publisher-side copy. Guideline comparison reads files supplied by the user. You can delete local reports and disconnect the adapter with `codex mcp remove plugin-autopilot`. If you choose to open a public GitHub issue, its content is visible to others and subject to GitHub retention and deletion controls.

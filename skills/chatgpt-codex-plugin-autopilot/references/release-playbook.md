@@ -1,6 +1,6 @@
 # Full Autopilot Release Playbook
 
-Full Autopilot Publish means routine release actions may proceed without another confirmation after the user has authorized that mode. It does not mean bypassing fail-closed gates or publishing to channels the repository does not use.
+Full Autopilot Publish covers only authorized actions on named destinations. Record the requested version and channels. Treat pushing, opening a PR, merging, publishing a release, submitting a listing and making it public as distinct actions. Stop at the last authorized action. Check for an existing release before retrying.
 
 ## Before publication
 

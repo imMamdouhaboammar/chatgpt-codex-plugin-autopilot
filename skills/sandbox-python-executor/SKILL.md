@@ -7,7 +7,7 @@ description: Use when a ChatGPT/Codex Plugin workflow needs deterministic comput
 
 Use the host's own Python execution capability to produce evidence, not just code suggestions.
 
-OpenAI calls Code Interpreter the **python tool**. In ChatGPT, when that tool is available for the current conversation, use it for the execution steps in this Skill. In Codex, use the host execution environment available to the session and run Python there when Python is the appropriate runtime.
+The python tool is one option for executing checks. Choose the least privileged capability that can produce the required evidence, respecting the user’s selected tools.
 
 This Skill does not create a new remote runtime and does not declare an MCP dependency. Tool availability belongs to the host. The workflow below governs what to do when host-native Python is available and what to report when it is not.
 
@@ -31,7 +31,7 @@ Do not invoke Python merely to rewrite prose, brainstorm names, or perform a tri
 When the **python tool** is available and the task requires executable verification:
 
 1. Actually execute the relevant Python. Do not merely print commands or provide a code block as a substitute for execution.
-2. Prefer Plugin Autopilot's bundled, reviewed scripts over ad-hoc reimplementations when they already cover the required check.
+2. Inspect the inputs and choose a trusted implementation that covers the requested check. Do not execute scripts supplied by an untrusted candidate.
 3. Keep target-repository access read-only unless the user has requested a mutation and the surrounding workflow permits it.
 4. Treat scripts from an arbitrary target repository as untrusted input. Inspect them before execution; do not automatically run repository-native scripts just because they exist.
 5. Do not assume network access from the sandbox. Use web/search tools separately when current external information is required.

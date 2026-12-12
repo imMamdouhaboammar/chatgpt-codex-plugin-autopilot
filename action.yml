@@ -11,7 +11,7 @@ inputs:
     required: false
     default: '.'
   action:
-    description: 'Operation to perform: auto | analyze | validate | package | build-directory-pack'
+    description: 'Operation to perform: auto | analyze | review | validate | package | build-directory-pack'
     required: false
     default: 'auto'
   output-dir:

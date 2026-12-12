@@ -30,7 +30,14 @@ def build(out_dir: Path, layout: str = "codex") -> dict:
             (stage / ".codex-plugin").rmdir()
             (stage / "plugin.json").write_text(json.dumps(portable, sort_keys=True, indent=2) + "\n")
             validate_stage(stage)
-        packager = stage / SKILL_REL / "scripts/package_plugin.py"
+        reviewer = ROOT / SKILL_REL / "scripts/review_plugin.py"
+        review = subprocess.run(
+            ["python3", str(reviewer), str(stage), "--evaluate", "--existing-skills-only"],
+            text=True, capture_output=True,
+        )
+        if review.returncode:
+            raise RuntimeError(review.stdout or review.stderr)
+        packager = ROOT / SKILL_REL / "scripts/package_plugin.py"
         proc = subprocess.run(
             ["python3", str(packager), str(stage), str(archive), "--json"],
             text=True, capture_output=True,
@@ -61,6 +68,7 @@ def build(out_dir: Path, layout: str = "codex") -> dict:
         "sha256": digest,
         "checksums": str(sums),
         "inventory": str(inventory),
+        "review": json.loads(review.stdout),
         "bytes": archive.stat().st_size,
         "entries": package_report["entries"],
         "skills": package_report["skills"],

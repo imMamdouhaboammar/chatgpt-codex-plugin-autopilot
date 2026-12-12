@@ -14,6 +14,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/chatgpt-codex-plugin-autopilot/scripts"))
 from analyze_repo import analyze
 from plugin_doctor import diagnose
+from review_plugin import review
 from validate_plugin import validate_plugin as validate
 from verify_archive import compare, inspect_archive
 
@@ -62,6 +63,11 @@ def create_server(root: Path):
                       existing_skills_only: bool = False) -> dict[str, Any]:
         """Inspect MCP transport, auth declarations and hook policy offline."""
         return diagnose(resolve(path), target, existing_skills_only)
+
+    @server.tool(annotations=read)
+    def review_plugin(path: str = ".", existing_skills_only: bool = False) -> dict[str, Any]:
+        """Check a staged package offline and list unresolved manual review items."""
+        return review(resolve(path), existing_skills_only)
 
     @server.tool(annotations=read)
     def verify_zip(path: str, sha256: str | None = None) -> dict[str, Any]:

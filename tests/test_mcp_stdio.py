@@ -29,13 +29,14 @@ class StdioTests(unittest.IsolatedAsyncioTestCase):
                 await session.initialize()
                 tools = (await session.list_tools()).tools
                 self.assertEqual({t.name for t in tools}, {
-                    "discover_repo", "validate_plugin", "check_runtime", "verify_zip", "compare_zips"})
+                    "discover_repo", "validate_plugin", "check_runtime", "review_plugin", "verify_zip", "compare_zips"})
                 for tool in tools:
                     self.assertTrue(tool.annotations.readOnlyHint)
                     self.assertFalse(tool.annotations.openWorldHint)
                 for name, args in [
                     ("discover_repo", {"path": "package"}),
                     ("validate_plugin", {"path": "package"}),
+                    ("review_plugin", {"path": "package"}),
                     ("check_runtime", {"path": "package"}),
                     ("verify_zip", {"path": archive.name}),
                     ("compare_zips", {"baseline": archive.name, "candidate": archive.name})]:

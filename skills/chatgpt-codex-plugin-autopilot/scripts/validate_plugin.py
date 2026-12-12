@@ -41,6 +41,20 @@ SECRET_BASENAME = re.compile(
 )
 
 
+CREDENTIAL = re.compile(
+    rb"-----BEGIN (?:RSA |EC |OPENSSH |DSA |ENCRYPTED )?PRIVATE KEY-----"
+    rb"|(?:sk-(?:proj-)?|gh[pousr]_|github_pat_)[A-Za-z0-9_-]{24,}"
+    rb"|(?:api[_-]?key|access[_-]?token|client[_-]?secret|password)[\"']?\s*[:=]\s*[\"']?[A-Za-z0-9_+/.-]{16,}",
+    re.I,
+)
+
+
+def sensitive_path(path: Path) -> bool:
+    return any(SECRET_BASENAME.match(part) or part.casefold() in {
+        ".ssh", ".aws", ".gnupg", "id_rsa", "id_ed25519", ".netrc", ".git-credentials"
+    } or part.lower().endswith((".pem", ".p12", ".pfx", ".key")) for part in path.parts)
+
+
 def _error(errors: list[str], message: str) -> None:
     errors.append(message)
 
@@ -262,6 +276,9 @@ def _read_regular_package_bytes(
     missing_message: str | None = None,
     max_bytes: int = MAX_MEMBER,
 ) -> tuple[bytes, os.stat_result] | None:
+    if sensitive_path(path.relative_to(root)):
+        _error(errors, f"privacy.path: sensitive input excluded: {path.relative_to(root)}")
+        return None
     opened = _open_regular_package_file(
         root,
         path,
@@ -292,6 +309,11 @@ def _read_regular_package_bytes(
         return None
     if len(data) > max_bytes:
         _error(errors, f"{label} changed size during validation: {rel}")
+        return None
+    match = CREDENTIAL.search(data)
+    if match:
+        line = data.count(b"\n", 0, match.start()) + 1
+        _error(errors, f"privacy.credential: possible credential at {rel}:{line}")
         return None
     return data, member
 
@@ -1336,6 +1358,10 @@ def _walk(root: Path, errors: list[str], exclusions: list[str]) -> tuple[list[Pa
         current_path = Path(current)
         for name in list(dirs):
             path = current_path / name
+            if sensitive_path(path.relative_to(root)):
+                _error(errors, f"privacy.path: sensitive directory excluded: {path.relative_to(root)}")
+                dirs.remove(name)
+                continue
             if name == "__pycache__":
                 _error(errors, f"transient Python bytecode cache is not allowed in public plugin: {path.relative_to(root)}")
                 dirs.remove(name)
@@ -1386,8 +1412,9 @@ def _walk(root: Path, errors: list[str], exclusions: list[str]) -> tuple[list[Pa
                 _error(errors, f"operating-system metadata is not allowed: {rel}")
             if base.endswith((".pyc", ".pyo")):
                 _error(errors, f"transient Python bytecode is not allowed in public plugin: {rel}")
-            if SECRET_BASENAME.match(base):
-                _error(errors, f"secret-shaped file is not allowed in public plugin: {rel}")
+            if sensitive_path(path.relative_to(root)):
+                _error(errors, f"privacy.path: secret-shaped file is not allowed in public plugin: {rel}")
+                continue
             normalized_key = unicodedata.normalize("NFC", rel).casefold()
             previous = normalized.get(normalized_key)
             if previous is not None and previous != rel:
@@ -1396,11 +1423,13 @@ def _walk(root: Path, errors: list[str], exclusions: list[str]) -> tuple[list[Pa
             for slug in exclusions:
                 if slug and (slug in Path(rel).parts or slug in rel):
                     _error(errors, f"public exclusion remains in plugin path: {slug}: {rel}")
-            if size <= 1024 * 1024 and path.suffix.lower() in TEXT_SUFFIXES:
-                result = _read_regular_package_bytes(root, path, f"plugin text file {rel}", errors, max_bytes=1024 * 1024)
+            if size <= MAX_MEMBER:
+                result = _read_regular_package_bytes(root, path, f"plugin text file {rel}", errors, max_bytes=MAX_MEMBER)
                 if result is None:
                     continue
                 data, _ = result
+                if path.suffix.lower() not in TEXT_SUFFIXES:
+                    continue
                 try:
                     text = data.decode("utf-8")
                 except UnicodeDecodeError:

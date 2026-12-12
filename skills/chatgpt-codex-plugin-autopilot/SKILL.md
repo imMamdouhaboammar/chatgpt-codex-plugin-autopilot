@@ -13,7 +13,18 @@ Treat the target repository as authoritative for product behavior and release ch
 
 Use `plugin-runtime-auditor` before editing any runtime declarations. For an Agent Plugins package, preserve root `plugin.json`, its schema, implicit Skills discovery and the transport types in `mcp.json`. For Codex compatibility, preserve the nested manifest and its explicit component references. Apply Codex-specific checks below only to that layout. A staged artifact must choose a single format.
 
-If the owner connected the optional Plugin Autopilot MCP, use `discover_repo` for candidate ranking, `check_runtime` for distribution findings, `validate_plugin` for the staged directory, then `verify_zip` and `compare_zips` for release evidence. Require a true compatibility result or explicitly report each breaking change. Use trusted local scripts when disconnected. No MCP tool here can edit files, submit, or publish.
+When requested, run the local review using scripts/review_plugin.py on a staged package or the equivalent read-only review_plugin MCP tool. Select tools by capability and user preference. A connected server grants no publication authority.
+
+## Review workflows
+
+- `plugin-guidelines-auditor` to review a plugin against OpenAI directory guidelines
+- `skill-behavior-auditor` to inspect Skill instructions for unsafe tool routing or conflicting directives
+- `privacy-reviewer` to trace data flow and minimize exposure before packaging
+- `permission-auditor` to check whether proposed actions fit the user’s authorization
+- `metadata-quality-reviewer` to review listing language, claims, category and starter prompts
+- `plugin-evaluator` to design and run positive, negative and edge-case plugin evaluations
+- `submission-readiness-check` to decide which submission requirements remain before upload
+- `guidelines-sync` to compare numbered OpenAI guideline snapshots for changes
 
 ## Operating contract
 
@@ -25,7 +36,7 @@ If the owner connected the optional Plugin Autopilot MCP, use `discover_repo` fo
 6. Compile selected workflows with `workflow-to-skill-compiler`. Preserve decisions, approvals, tests, evidence, and stop conditions.
 7. Build the host-workspace capability profile with `plugin-experience-architect`. Decide whether the Plugin needs read, list, search, grep, write, patch, shell, and Python. Keep read-only discovery separate from mutation operations.
 8. For Plugins that interact with files, repositories, generated artifacts, or workspace state, install the canonical `host-workspace-operator` Skill with `scripts/install_host_workspace_skill.py`. Do not overwrite a customized existing copy without review.
-9. When deterministic computation, parsing, hashing, archive inspection, or Python-based verification is useful, include and invoke `sandbox-python-executor`. In ChatGPT, explicitly use the **python tool** when it is available. Do not claim execution without execution evidence.
+9. Choose an available tool that can verify the requested result with minimal access. Use sandbox-python-executor for host-native Python tasks when appropriate. Report actual execution evidence.
 10. Build or repair the selected manifest, focused Skills, optional `agents/openai.yaml`, optional MCP/app configuration, optional hooks, square branding, and accurate public URLs.
 11. For public preparation, require the product-specific SVG brand pack from `plugin-brand-identity-designer`: `assets/logo-light.svg`, `assets/logo-dark.svg`, and a compact square icon.
 12. Build truthful public metadata through `plugin-directory-listing-writer`: Name, Subtitle, Description, Category, verified Developer name, Website, Customer support, Privacy policy, Terms, Version, Package name, Capabilities, starter prompts, and reviewer material.
@@ -39,7 +50,7 @@ If the owner connected the optional Plugin Autopilot MCP, use `discover_repo` fo
 20. Smoke a fresh install on every available ChatGPT/Codex surface. Do not claim unavailable surfaces were tested.
 21. Run the separate submission-readiness gate. A valid ZIP, logo, listing, or successful local install is not OpenAI approval.
 22. Diagnose uploader/review failures from the current official docs and `references/submission-errors.md`; fix root causes and rerun the entire gate.
-23. Under **Full Autopilot Publish**, commit, tag, push, publish, and create releases without another routine confirmation only after all gates pass and only within the user's authorized release scope.
+23. Under **Full Autopilot Publish**, record authorization for each destination and operation. Distinguish local editing, pushing a branch, opening a PR, merging, releasing on GitHub, submitting to OpenAI and publishing an approved listing. Proceed only for actions already authorized, after checks pass. Ask only about missing scope. A ZIP request permits local preparation only.
 24. Report exact commit, tag, version, hashes, executed tests, skipped checks, remote status, and residual warnings.
 
 ## Verify a downloaded release
@@ -127,7 +138,7 @@ The installer is idempotent and refuses to overwrite a customized existing `host
 
 Use `sandbox-python-executor` when a claim depends on real local computation, package inspection, hashing, file transformation, or the bundled Python validators/packagers.
 
-In ChatGPT, when the **python tool** is available, use it. In Codex, use the safe host execution environment available to the session. Preserve execution evidence such as status, important output, generated file paths, and hashes.
+Choose an available execution tool appropriate for the check. Keep the exit status, safe output and hashes. Omit private paths and credentials.
 
 If the required tool is unavailable, state that limitation and keep execution-dependent claims unverified.
 

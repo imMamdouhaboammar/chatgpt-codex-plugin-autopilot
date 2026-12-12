@@ -1,5 +1,5 @@
 # llms.txt — Machine-readable index for LLM agents
-# chatgpt-codex-plugin-autopilot v2.1.0
+# chatgpt-codex-plugin-autopilot v2.2.0
 # Copyright (c) 2026 Mamdouh Aboammar — MIT License
 # https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot
 # Standard: https://llmstxt.org
@@ -18,7 +18,7 @@
 
 - [plugin.json](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/.codex-plugin/plugin.json): Authoritative plugin metadata — version, author, capabilities, URLs
 
-## Skills (10)
+## Skills (18)
 
 - [plugin-runtime-auditor/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/plugin-runtime-auditor/SKILL.md): Runtime compatibility checks
 
@@ -31,6 +31,15 @@
 - [plugin-brand-identity-designer/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/plugin-brand-identity-designer/SKILL.md): SVG brand identity creation
 - [plugin-directory-listing-writer/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/plugin-directory-listing-writer/SKILL.md): Plugin Directory metadata
 - [submission-pack-builder/SKILL.md](https://github.com/imMamdouhaboammar/chatgpt-codex-plugin-autopilot/blob/main/skills/submission-pack-builder/SKILL.md): Submission evidence assembly
+
+- `plugin-guidelines-auditor` Review a plugin against OpenAI directory guidelines
+- `skill-behavior-auditor` Inspect Skill instructions for unsafe tool routing or conflicting directives
+- `privacy-reviewer` Trace data flow and minimize exposure before packaging
+- `permission-auditor` Check whether proposed actions fit the user’s authorization
+- `metadata-quality-reviewer` Review listing language, claims, category and starter prompts
+- `plugin-evaluator` Design and run positive, negative and edge-case plugin evaluations
+- `submission-readiness-check` Decide which submission requirements remain before upload
+- `guidelines-sync` Compare numbered OpenAI guideline snapshots for changes
 
 ## Key scripts
 

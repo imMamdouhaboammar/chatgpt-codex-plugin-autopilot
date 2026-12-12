@@ -266,7 +266,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Validate and Package Plugin
-        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v2.1.0
+        uses: imMamdouhaboammar/chatgpt-codex-plugin-autopilot@v2.2.0
         with:
           action: 'auto'
           output-dir: 'dist'
@@ -589,6 +589,12 @@ def render_markdown_summary(
     elif isinstance(skills, int):
         lines.append(f"- **Skills Count:** {skills}")
 
+    if mode == "review":
+        lines.append(f"- **Review outcome:** {report.get('status', 'blocked')}")
+        for item in report.get("findings", []):
+            lines.append(f"- {item['severity']} · {item['rule']} · section {item['section']}")
+        lines.append("Review remaining manual checks before submission.")
+
     if "archive" in report:
         lines.append(f"- **Release Archive:** `{report['archive']}`")
         if "sha256" in report:
@@ -717,6 +723,15 @@ def main(argv: list[str] | None = None) -> int:
 
     if actual_mode == "analyze":
         report = run_analyzer(target_dir)
+    elif actual_mode == "review":
+        cmd = [sys.executable, str(SCRIPTS_DIR / "review_plugin.py"), str(target_dir), "--evaluate"]
+        proc = subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT))
+        try:
+            report = json.loads(proc.stdout)
+            report["ok"] = proc.returncode == 0 and report.get("ok") is True
+            report["skills"] = report.get("skillCount", 0)
+        except ValueError:
+            report = {"ok": False, "errors": ["Review failed to produce JSON"]}
     elif actual_mode == "validate":
         report = run_validator(target_dir)
     elif actual_mode == "package":

@@ -16,6 +16,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from validate_plugin import (  # noqa: E402
     MAX_MEMBER_PATH,
+    _read_regular_package_bytes,
     archive_member_path_within_limit,
     validate_plugin,
 )
@@ -95,7 +96,11 @@ def build_archive(plugin_root: str, output_path: str, exclusions: list[str] | No
                 executable = bool(path.stat().st_mode & stat.S_IXUSR)
                 mode = 0o755 if executable else 0o644
                 info.external_attr = (stat.S_IFREG | mode) << 16
-                archive.writestr(info, path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+                errors = []
+                checked = _read_regular_package_bytes(root, path, "archive member", errors)
+                if checked is None:
+                    raise ValueError("; ".join(errors))
+                archive.writestr(info, checked[0], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         if not archive_size_within_limit(temporary.stat().st_size):
             raise ValueError(f"compressed ZIP exceeds 100 MB: {temporary.stat().st_size}")
         temporary.replace(output)

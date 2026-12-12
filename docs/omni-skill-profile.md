@@ -7,7 +7,7 @@ This document captures the OmniSkill SkillSpec for this Plugin, documenting trig
 | Field | Value |
 |---|---|
 | **Name** | `chatgpt-codex-plugin-autopilot` |
-| **Version** | 2.1.0 |
+| **Version** | 2.2.0 |
 | **Author** | Mamdouh Aboammar |
 | **License** | MIT |
 | **OmniSkill mode** | PACKAGE + DISTRIBUTE + VALIDATE |
@@ -119,7 +119,7 @@ Without Plugin Autopilot, an agent tasked with "package this repo as a ChatGPT P
 |---|---|
 | Discovery | Skill loaded on all positive trigger prompts; not loaded on near-miss negatives |
 | Clarity | Workflow steps are sequential and unambiguous |
-| Structure | All 10 SKILL.md files present with valid YAML frontmatter |
+| Structure | All 18 SKILL.md files present with valid YAML frontmatter |
 | Robustness | Non-deterministic ZIP → fail; claimed-but-unrun Python → fail |
 | Completeness | reviewer-packet.json, listing.json, SHA256SUMS all present in release |
 
@@ -131,7 +131,7 @@ A release is accepted when all of the following pass:
 
 ```bash
 python3 -m unittest discover -s tests -v           # ≥ 92 tests, all OK
-python3 scripts/self_check.py                      # PASS skills=10
+python3 scripts/self_check.py                      # PASS skills=18
 python3 skills/chatgpt-codex-plugin-autopilot/scripts/build_directory_pack.py . --listing submission/listing.json --json
 python3 scripts/build_release.py --out-dir dist-a
 python3 scripts/build_release.py --out-dir dist-b
@@ -142,4 +142,4 @@ All commands must exit 0. ZIP builds must be bitwise identical.
 
 ---
 
-*Last updated: v2.1.0 — © 2026 Mamdouh Aboammar — MIT License*
+*Last updated: v2.2.0 — © 2026 Mamdouh Aboammar — MIT License*

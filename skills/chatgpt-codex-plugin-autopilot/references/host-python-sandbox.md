@@ -23,7 +23,7 @@ OpenAI documents that the model knows Code Interpreter as the **python tool** an
 
 Plugin Autopilot therefore uses this instruction contract:
 
-> When the python tool is available and executable verification is material to the workflow, use the python tool and run the checks. Do not substitute a code block for execution.
+> Use the python tool when appropriate for the requested verification. A comparable host check is valid if it provides equivalent evidence.
 
 This is an instruction-level execution policy. It is not a claim that the tool exists in every ChatGPT session.
 
